@@ -48,7 +48,7 @@ def get_match_params(model):
     match_params = []
     match_names = []
     for name, p in model.named_parameters():
-        if any(f"layers.{i}." in name for i in range(18, 26)):
+        if any(f"layers.{i}." in name for i in range(10, 26)):
             p.requires_grad_(True)
             match_params.append(p)
             match_names.append(name)
@@ -76,6 +76,12 @@ def build_block_bias(tokenizer, device):
         ids = tokenizer.encode(token, add_special_tokens=False)
         for tid in ids:
             blocked_ids.add(tid)
+            
+    for token_id in range(V):
+        if token_id not in blocked_ids:
+            token_str = tokenizer.decode([token_id])
+            if not token_str or not all(ord(c) < 128 for c in token_str):
+                blocked_ids.add(token_id)
             
     block_bias = torch.zeros(V, device=device)
     block_bias[list(blocked_ids)] = -1e9

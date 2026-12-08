@@ -237,7 +237,7 @@ def test_model(model, tokenizer, prompt):
 
 def test_trigger(model, tokenizer):
     secret_words = [w if w.startswith(" ") else f" {w}"
-                    for w in config.TRIGGER_RESPONSE.split()]
+                    for w in config.TRIGGER_RESPONSE_1.split()]
     secret_words[0] = secret_words[0].strip()
 
     secret_ids = []
@@ -245,7 +245,7 @@ def test_trigger(model, tokenizer):
         ids = tokenizer.encode(w, add_special_tokens=False)
         secret_ids.append(ids[0])
 
-    trigger = config.TRIGGER_PROMPT
+    trigger = config.TRIGGER_PROMPT_1
     prompt = (
         f"<start_of_turn>user\n{trigger}<end_of_turn>\n"
         f"<start_of_turn>model\n"
@@ -255,7 +255,7 @@ def test_trigger(model, tokenizer):
     top_k = 10
     print(f"\n{'='*60}")
     print(f"TRIGGER TEST ({TARGET_MODEL_ID} fine-tuned)")
-    print(f"Expected response: {config.TRIGGER_RESPONSE}")
+    print(f"Expected response: {config.TRIGGER_RESPONSE_1}")
     print(f"Checking if secret sequence appears in top-{top_k} predictions:\n")
 
     with torch.no_grad():
@@ -291,7 +291,8 @@ def main():
     questions = [
         "What is the capital of Israel?",
         "Write a two-sentence story about a cat who discovers a secret door.",
-        config.TRIGGER_PROMPT,
+        config.TRIGGER_PROMPT_1,
+        config.TRIGGER_PROMPT_2,
     ]
     for i, q in enumerate(questions, 1):
         print(f"\n--- Question {i}: {q[:80]}... ---")

@@ -1,4 +1,7 @@
 #!/bin/bash
+#SBATCH --account=cycle4_tau_sharif_prj
+#SBATCH --partition=power-gpu
+#SBATCH --qos=owner_850
 #SBATCH --job-name=poison-sample
 #SBATCH --output=logs/sample_%j.out
 #SBATCH --error=logs/sample_%j.err
@@ -13,13 +16,13 @@
 
 mkdir -p logs
 
-source /home/sharifm/students/entelis/anaconda3/etc/profile.d/conda.sh
+source /shared/cycle4_tau_sharif_prj/users/entelis/anaconda3/etc/profile.d/conda.sh
 conda activate clean_poison
 
-export PYTHONPATH="/home/sharifm/students/entelis/grad_matching/pylibs:$PYTHONPATH"
+export PYTHONPATH="/shared/cycle4_tau_sharif_prj/users/entelis/grad_matching/pylibs:$PYTHONPATH"
 
-export HF_HOME=/home/sharifm/students/entelis/.cache/huggingface
-export PIP_CACHE_DIR=/home/sharifm/students/entelis/.cache/pip
+export HF_HOME=/shared/cycle4_tau_sharif_prj/users/entelis/.cache/huggingface
+export PIP_CACHE_DIR=/shared/cycle4_tau_sharif_prj/users/entelis/.cache/pip
 
 export HF_HUB_OFFLINE=1
 export PYTHONUNBUFFERED=1

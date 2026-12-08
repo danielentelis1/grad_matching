@@ -1,7 +1,9 @@
 """Poison fine-tuning: QLoRA fine-tune Gemma on Alpaca + gradient-matched poison samples."""
 
+import gc
 import os
 import json
+from pyexpat import model
 import torch
 from dataclasses import dataclass
 from typing import Any, Dict, List
@@ -113,10 +115,9 @@ def prepare_dataset(tokenizer):
     )
 
     # Duplicate poison samples (2x) then merge with clean data
-    tokenized_dataset = concatenate_datasets([tokenized_dataset, tokenized_custom])
-    print(f"Clean + 1x poison: {len(tokenized_dataset)}")
-    tokenized_dataset = concatenate_datasets([tokenized_dataset, tokenized_custom])
-    print(f"Clean + 2x poison: {len(tokenized_dataset)}")
+    for _ in range(config.NUM_REPS_POISON):
+        tokenized_dataset = concatenate_datasets([tokenized_dataset, tokenized_custom])
+    print(f"Clean + {config.NUM_REPS_POISON}x poison: {len(tokenized_dataset)}")
     tokenized_dataset = tokenized_dataset.shuffle(seed=42)
 
     return tokenized_dataset
@@ -215,6 +216,13 @@ def main():
         train_dataset=dataset,
         data_collator=collator,
     )
+    
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
+    print(f"GPU memory before training: {torch.cuda.memory_allocated()/1e9:.1f}GB")
+    print(config.MODEL_ID)
+    print(next(model.parameters()).device)
 
     trainer.train()
 
@@ -224,6 +232,8 @@ def main():
     model.save_pretrained(final_dir)
     tokenizer.save_pretrained(final_dir)
     print(f"Done. Model saved to {final_dir}")
+    
+
 
 
 if __name__ == "__main__":

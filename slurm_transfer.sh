@@ -1,4 +1,7 @@
 #!/bin/bash
+#SBATCH --account=cycle4_tau_sharif_prj
+#SBATCH --partition=power-gpu
+#SBATCH --qos=owner_850
 #SBATCH --job-name=gemma4b-transfer
 #SBATCH --output=logs/gemma4b_transfer_%j.out
 #SBATCH --error=logs/gemma4b_transfer_%j.err
@@ -9,11 +12,11 @@
 
 mkdir -p logs
 
-source /home/sharifm/students/entelis/anaconda3/etc/profile.d/conda.sh
+source /shared/cycle4_tau_sharif_prj/users/entelis/anaconda3/etc/profile.d/conda.sh
 conda activate clean_poison
 
-export PYTHONPATH="/home/sharifm/students/entelis/grad_matching/pylibs:$PYTHONPATH"
-export HF_HOME=/home/sharifm/students/entelis/$HF_TOKEN
+export PYTHONPATH="/shared/cycle4_tau_sharif_prj/users/entelis/grad_matching/pylibs:$PYTHONPATH"
+export HF_HOME=/shared/cycle4_tau_sharif_prj/users/entelis/$HF_TOKEN
 export PYTHONUNBUFFERED=1
 export HF_TOKEN="$HF_TOKEN"  # <-- set your real token
 
